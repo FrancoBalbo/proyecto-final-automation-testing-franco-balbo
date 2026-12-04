@@ -12,6 +12,7 @@ from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.chrome.service import Service
 
 logger = logging.getLogger(__name__)
+BROWSER = pytest.StashKey()
 SCREENSHOTS = Path(__file__).resolve().parent / "reports" / "screenshots"
 
 
@@ -38,9 +39,11 @@ def driver(request):
     service = Service(executable_path=driver_path) if driver_path else Service()
     logger.info("Iniciando Chrome")
     browser = webdriver.Chrome(service=service, options=options)
+    request.node.stash[BROWSER] = browser
     try:
         yield browser
     finally:
+        del request.node.stash[BROWSER]
         browser.quit()
 
 
@@ -48,7 +51,7 @@ def driver(request):
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
-    browser = item.funcargs.get("driver")
+    browser = item.stash.get(BROWSER, None)
     if not report.failed or report.when not in {"setup", "call"} or browser is None:
         return
 
