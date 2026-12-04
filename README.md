@@ -1,133 +1,80 @@
-# Pre-entrega - QA Automation Testing
+# Proyecto Final - Automation Testing
 
-Proyecto de automatizacion de pruebas desarrollado con Python, Selenium WebDriver y Pytest sobre el sitio SauceDemo.
+Framework de pruebas automatizadas de Franco Balbo. Valida el flujo de compra de
+SauceDemo y el contrato HTTP de la API publica JSONPlaceholder con Python, Pytest,
+Selenium WebDriver, Requests y pytest-html. Git y GitHub registran la evolucion
+desde la preentrega.
 
-## Sitio utilizado
+## Estructura
 
-SauceDemo
+| Ruta | Contenido |
+| --- | --- |
+| `pages/` | Page Objects de login, catalogo, carrito y las tres pantallas de checkout. |
+| `data/saucedemo.json` | Datos demo de acceso, producto y checkout. |
+| `tests/ui/` | Pruebas Selenium. Cada ejecucion inicia un navegador independiente. |
+| `tests/api/` | Pruebas HTTP independientes con Requests. |
+| `conftest.py` | Fixture de navegador, modo headless y capturas ante fallos. |
+| `pytest.ini` | Marcadores, reporte HTML y configuracion del log. |
+| `reports/` | Artefactos generados localmente por Pytest. |
 
-https://www.saucedemo.com/
+## Cobertura
 
-## Tecnologias utilizadas
+| ID | Escenario | Resultado esperado |
+| --- | --- | --- |
+| UI-01 | Login valido | Se abre el inventario y se muestra Products. |
+| UI-02 | Login rechazado (2 datos) | Credenciales invalidas o usuario bloqueado muestran el mensaje correspondiente. |
+| UI-03 | Catalogo | Lista con productos, nombre, precio, menu y selector de orden. |
+| UI-04 | Agregar producto al carrito | El contador indica un producto y el carrito contiene la mochila seleccionada. |
+| UI-05 | Checkout | Se completa el formulario, se verifica el resumen y se confirma la orden. |
+| API-01 | GET /posts/1 | 200 con el ID, autor, titulo y cuerpo esperados. |
+| API-02 | POST /posts | 201 con un ID generado y los datos enviados. |
+| API-03 | DELETE /posts/1 | 200 con un objeto JSON vacio. |
+| API-04 | GET /posts/999999 | 404 con un objeto JSON vacio. |
 
-- Python
-- Selenium WebDriver
-- Pytest
-- pytest-html
-- Google Antigravity
-- Google Chrome
-- VS Code
-
-## Estructura del proyecto
-
-pre-entrega-automation-testing-franco-balbo/
-
-    tests/
-        __init__.py
-        conftest.py
-        test_saucedemo.py
-
-    utils/
-        __init__.py
-        helpers.py
-
-    reports/
-        report.html
-
-    .gitignore
-    README.md
-    requirements.txt
-
-## Casos automatizados
-
-### TC01 - Login exitoso
-
-Se valida el inicio de sesion utilizando credenciales validas.
-
-Validaciones:
-
-- Redireccion a `/inventory.html`.
-- Titulo del sitio `Swag Labs`.
-- Visualizacion de la seccion `Products`.
-
-### TC02 - Verificacion del catalogo
-
-Se valida la correcta visualizacion del catalogo de productos.
-
-Validaciones:
-
-- Titulo `Products`.
-- Existencia de productos.
-- Visualizacion del menu.
-- Visualizacion del selector de ordenamiento.
-- Obtencion del nombre y precio del primer producto.
-
-### TC03 - Agregar producto al carrito
-
-Se agrega un producto al carrito y se valida el resultado.
-
-Validaciones:
-
-- Existencia de productos en el catalogo.
-- Contador del carrito igual a `1`.
-- Navegacion a `/cart.html`.
-- Existencia de un producto en el carrito.
-- El producto del carrito coincide con el producto seleccionado.
+La suite contiene 5 escenarios UI (6 ejecuciones al parametrizar UI-02) y
+4 casos API. JSONPlaceholder simula POST y DELETE sin persistir los cambios.
 
 ## Instalacion
 
-Crear un entorno virtual:
+Requisitos: Python 3.12, Google Chrome y acceso a SauceDemo y JSONPlaceholder.
+Selenium Manager resuelve el controlador de Chrome. Para usar una instalacion
+especifica se pueden definir las variables `CHROME_BINARY` y `CHROMEDRIVER`.
 
-    python -m venv .venv
+Desde la raiz del repositorio en Windows PowerShell:
 
-Activar el entorno virtual en Windows PowerShell:
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-    .\.venv\Scripts\Activate.ps1
+En Linux o macOS:
 
-Si PowerShell bloquea la ejecucion del script, ejecutar:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+## Ejecucion
 
-Luego volver a activar:
+```bash
+python -m pytest -v
+python -m pytest -v --headless
+python -m pytest -v -m ui
+python -m pytest -v -m api
+```
 
-    .\.venv\Scripts\Activate.ps1
+En PowerShell, si se sigue la instalacion anterior, reemplazar `python` por
+`\.venv\Scripts\python.exe`. La suite API se ejecuta sin abrir Chrome.
 
-Instalar las dependencias:
+## Reporte y diagnostico
 
-    python -m pip install -r requirements.txt
+Abrir `reports/report.html` en el navegador. El resumen muestra cuantos casos
+pasaron o fallaron y la tabla muestra el resultado y la duracion individual.
+Al expandir un fallo se ve el detalle de la asercion o excepcion y, en pruebas
+UI con el navegador disponible, una captura integrada al HTML. La misma imagen
+queda en `reports/screenshots/` con el nombre de la prueba y la fecha y hora.
 
-## Ejecutar los tests
-
-Desde la raiz del proyecto:
-
-    python -m pytest tests/test_saucedemo.py -v -s
-
-## Generar reporte HTML
-
-Ejecutar:
-
-    python -m pytest -p pytest_html tests/test_saucedemo.py -v --html=reports/report.html --self-contained-html
-
-El reporte generado estara disponible en:
-
-    reports/report.html
-
-## Evidencias de errores
-
-Si un test falla durante su ejecucion, se genera automaticamente una captura de pantalla dentro de:
-
-    reports/screenshots/
-
-## Caracteristicas implementadas
-
-- Selenium WebDriver.
-- Localizadores mediante `By`.
-- Esperas explicitas con `WebDriverWait`.
-- Expected Conditions.
-- Assertions.
-- Fixtures de Pytest.
-- Setup y teardown del navegador.
-- Funciones auxiliares reutilizables.
-- Tests independientes.
-- Screenshots automaticos ante fallos.
-- Reporte HTML de ejecucion.
+Consultar `reports/execution.log` para ver las acciones del navegador y los
+metodos, rutas y codigos HTTP registrados por las pruebas API. Cada ejecucion
+regenera el reporte HTML y el log.
