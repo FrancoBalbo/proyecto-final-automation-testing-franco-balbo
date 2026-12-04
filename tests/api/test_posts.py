@@ -47,3 +47,15 @@ def test_eliminar_post(api):
 
 def test_obtener_post_inexistente(api):
     assert send(api, "GET", "/posts/999999", 404) == {}
+
+
+def test_consultar_comentarios_del_post(api):
+    post = send(api, "GET", "/posts/1", 200)
+    assert post["id"] == 1
+
+    comments = send(api, "GET", f"/posts/{post['id']}/comments", 200)
+    assert isinstance(comments, list) and comments
+    for comment in comments:
+        assert comment["postId"] == post["id"]
+        assert isinstance(comment["id"], int) and comment["id"] > 0
+        assert isinstance(comment["body"], str) and comment["body"].strip()

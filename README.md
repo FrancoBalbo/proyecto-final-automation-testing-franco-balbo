@@ -14,6 +14,7 @@ desde la preentrega.
 | `tests/ui/` | Pruebas Selenium. Cada ejecucion inicia un navegador independiente. |
 | `tests/api/` | Pruebas HTTP independientes con Requests. |
 | `conftest.py` | Fixture de navegador, modo headless y capturas ante fallos. |
+| `.github/workflows/automation-tests.yml` | Ejecucion automatica de la suite en GitHub Actions. |
 | `pytest.ini` | Marcadores, reporte HTML y configuracion del log. |
 | `reports/` | Artefactos generados localmente por Pytest. |
 
@@ -30,9 +31,11 @@ desde la preentrega.
 | API-02 | POST /posts | 201 con un ID generado y los datos enviados. |
 | API-03 | DELETE /posts/1 | 200 con un objeto JSON vacio. |
 | API-04 | GET /posts/999999 | 404 con un objeto JSON vacio. |
+| API-05 | GET /posts/1 y GET /posts/{id}/comments | 200 en ambas solicitudes y comentarios asociados al ID devuelto por la primera. |
 
 La suite contiene 5 escenarios UI (6 ejecuciones al parametrizar UI-02) y
-4 casos API. JSONPlaceholder simula POST y DELETE sin persistir los cambios.
+5 casos API. JSONPlaceholder simula POST y DELETE sin persistir los cambios.
+El flujo encadenado reutiliza el ID de un post existente para consultar sus comentarios.
 
 ## Instalacion
 
@@ -78,3 +81,12 @@ queda en `reports/screenshots/` con el nombre de la prueba y la fecha y hora.
 Consultar `reports/execution.log` para ver las acciones del navegador y los
 metodos, rutas y codigos HTTP registrados por las pruebas API. Cada ejecucion
 regenera el reporte HTML y el log.
+
+## GitHub Actions
+
+El workflow **Automation tests** ejecuta la suite en cada push, en pull requests
+hacia `main` y a demanda desde **Actions > Automation tests > Run workflow**.
+Chrome se ejecuta sin ventana. En cada ejecucion se puede descargar
+`automation-reports` desde **Artifacts** para consultar el HTML, el log, el XML
+de JUnit y las capturas que se hayan generado. El paso de carga se ejecuta
+tambien cuando alguna prueba falla.
